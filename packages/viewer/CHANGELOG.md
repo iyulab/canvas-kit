@@ -6,6 +6,11 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- A pan or a pinch goes on when the browser refuses to capture its pointer. `setPointerCapture` throws for a pointer that is no
+  longer down, or one a script dispatched; the error left the handler before the scene moved, so that move was lost.
+
 ## [0.12.0] - 2026-11-19
 
 ### Added

@@ -449,6 +449,25 @@ describe('Viewer', () => {
     });
   });
 
+  it('pans and pinches on when the browser refuses to capture a pointer that is gone', () => {
+    render(<Viewer width={200} height={200} scene={new Scene()} />);
+    const container = screen.getByTestId('viewer-container');
+    (container as unknown as { setPointerCapture: () => void }).setPointerCapture = () => {
+      throw new DOMException('No active pointer with the given id is found.', 'NotFoundError');
+    };
+    const last = () => mockRender.mock.calls[mockRender.mock.calls.length - 1][1];
+
+    fireEvent.pointerDown(container, { clientX: 100, clientY: 100, pointerId: 1, pointerType: 'mouse' });
+    fireEvent.pointerMove(container, { clientX: 130, clientY: 115, pointerId: 1, pointerType: 'mouse' });
+    expect(last()).toEqual({ x: 30, y: 15, scale: 1 });
+    fireEvent.pointerUp(container, { clientX: 130, clientY: 115, pointerId: 1, pointerType: 'mouse' });
+
+    fireEvent.pointerDown(container, { clientX: 80, clientY: 100, pointerId: 2, pointerType: 'touch' });
+    fireEvent.pointerDown(container, { clientX: 120, clientY: 100, pointerId: 3, pointerType: 'touch' });
+    fireEvent.pointerMove(container, { clientX: 160, clientY: 100, pointerId: 3, pointerType: 'touch' });
+    expect(last().scale).toBeCloseTo(2);
+  });
+
   describe('pinch (two touch pointers)', () => {
     const touch = (clientX: number, clientY: number, pointerId: number) => ({ clientX, clientY, pointerId, pointerType: 'touch' });
     const lastTransform = () => mockRender.mock.calls[mockRender.mock.calls.length - 1][1];

@@ -476,6 +476,16 @@ interface PinchState {
   startTransform: Transform;
 }
 
+/** Follows a pointer outside the element, where the browser can. It throws for a pointer that is no longer down (or one a
+ *  script made up), and following it is a help, not a condition: the gesture goes on without it. */
+function capturePointer(element: Element, pointerId: number): void {
+  try {
+    element.setPointerCapture?.(pointerId);
+  } catch (error) {
+    if ((error as { name?: string }).name !== 'NotFoundError') throw error;
+  }
+}
+
 function midAndDistance(points: Iterable<Point>): { mid: Point; distance: number } {
   const [a, b] = [...points];
   return { mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, distance: Math.hypot(a.x - b.x, a.y - b.y) };
@@ -763,8 +773,7 @@ export const Viewer = forwardRef<ViewerHandle, ViewerProps>(function Viewer(
           pointerStateRef.current = null;
           globalThis.getSelection?.()?.removeAllRanges();
           // Both are followed outside the container too, and neither goes on to click an overlay item.
-          const container = e.currentTarget as { setPointerCapture?: (id: number) => void };
-          for (const id of points.keys()) container.setPointerCapture?.(id);
+          for (const id of points.keys()) capturePointer(e.currentTarget, id);
           return;
         }
       } else if (pinchRef.current) {
@@ -811,8 +820,7 @@ export const Viewer = forwardRef<ViewerHandle, ViewerProps>(function Viewer(
         // 캡처는 팬이 시작된 뒤에만 — 누르는 순간 캡처하면 브라우저가 click 대상을 컨테이너로
         // 바꿔 오버레이 아이템(버튼 등)의 click이 발화하지 않는다. 팬 중엔 캡처 덕에 포인터가
         // 컨테이너 밖으로 나가도 계속 따라가고, 끝난 드래그는 아이템 click으로 이어지지 않는다.
-        const container = e.currentTarget as { setPointerCapture?: (id: number) => void };
-        container.setPointerCapture?.(e.pointerId);
+        capturePointer(e.currentTarget, e.pointerId);
       }
 
       // 문턱을 넘은 뒤에는 누른 지점부터의 전체 이동량을 따른다 — 문턱만큼 뒤처지지 않게.
