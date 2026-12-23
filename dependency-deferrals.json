@@ -1,6 +1,6 @@
 {
   "about": "Breaking releases not yet adopted — a new major, or below 1.0 a new minor (give `minor` too) — each with why and until when. Read by scripts/check-dependency-drift.mjs: an entry past its reviewBy date, or one matching nothing outdated, fails the check. Remove an entry in the commit that adopts the major.",
   "deferrals": [
-    {"package": "typescript", "major": 7, "reason": "the packages build their declarations with tsup --dts, which calls the TypeScript JS API; 7.0 ships only the compiler binary (the API returns in 7.1). Adding 7 anywhere in the workspace also makes pnpm resolve tsup's peer to it. The demo site's Next.js build does work on 7.0. Looked again on 2026-11-26: 7.0.2 is still the newest 7, no 7.1.", "reviewBy": "2026-12-31"}
+    {"package": "typescript", "major": 7, "reason": "the packages build their declarations with tsup --dts, whose bundled declaration plugin calls the TypeScript 6 compiler API. 7.1 ships a different API (typescript/sync, typescript/async) and its main entry exports only the version, so the plugin stops and asks for a TypeScript 6 compatibility package beside 7 (tried with 7.1.2 on 2026-12-23) - that would keep 6 installed. Look again when tsup builds declarations on 7 alone.", "reviewBy": "2027-03-31"}
   ]
 }
